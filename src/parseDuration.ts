@@ -14,3 +14,24 @@ export function parseIsoDuration(value: string): number {
     Number(seconds ?? 0)
   );
 }
+
+const CLOCK_DURATION = /^(?:(\d+):)?(?:(\d+):)?(\d+)$/;
+
+// Parses a duration typed the way YouTube shows it: "SS", "M:SS" or "H:MM:SS".
+// Returns null for anything else, a zero length, or a minutes/seconds field over 59.
+export function parseClockDuration(value: string): number | null {
+  const match = CLOCK_DURATION.exec(value.trim());
+  if (!match) {
+    return null;
+  }
+  const parts = match.slice(1).filter((part) => part !== undefined).map(Number);
+  const [seconds, minutes = 0, hours = 0] = parts.reverse();
+  if (parts.length > 1 && seconds > 59) {
+    return null;
+  }
+  if (parts.length > 2 && minutes > 59) {
+    return null;
+  }
+  const total = hours * 3600 + minutes * 60 + seconds;
+  return total > 0 ? total : null;
+}

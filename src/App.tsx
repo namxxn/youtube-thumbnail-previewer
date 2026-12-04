@@ -7,14 +7,16 @@ import { useObjectUrl } from './useObjectUrl';
 import { FEED_REGION_CODES, regionCategoryIds, useFeed } from './useFeed';
 import { CATEGORY_LABELS, REGIONS } from './feedConstants';
 import { colorFromString } from './random';
+import { parseClockDuration } from './parseDuration';
 import { PreviewForm } from './components/PreviewForm';
 import type { CategoryOption, Format, ViewMode } from './components/PreviewForm';
 import { DesktopPreview, DESKTOP_VIEWPORT_HEIGHT } from './components/DesktopPreview';
 import { MobilePreview } from './components/MobilePreview';
 import { ShortsPreview } from './components/ShortsPreview';
 
-// The brief fixes the user video's duration badge at 11:45 (705 seconds).
-const USER_DURATION_SECONDS = 705;
+// Default duration badge (11:45) until the user types their own.
+const DEFAULT_DURATION = '11:45';
+const DEFAULT_DURATION_SECONDS = 705;
 const DEFAULT_REGION = 'US';
 const ALL_CATEGORIES = '0';
 
@@ -38,6 +40,7 @@ export function App() {
     short: EMPTY_DRAFT,
   });
   const [channelName, setChannelName] = useState('');
+  const [duration, setDuration] = useState(DEFAULT_DURATION);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
   const [theme, setTheme] = useState<Theme>('dark');
@@ -85,7 +88,7 @@ export function App() {
     channelName: trimmedChannel,
     viewCount: 0,
     age: 'Just now',
-    durationSeconds: USER_DURATION_SECONDS,
+    durationSeconds: parseClockDuration(duration) ?? DEFAULT_DURATION_SECONDS,
     thumbnail: thumbnailUrl
       ? { kind: 'image', src: thumbnailUrl }
       : { kind: 'gradient', from: '#111827', to: '#4b5563', label: 'Thumbnail' },
@@ -121,6 +124,8 @@ export function App() {
               onFormatChange={setFormat}
               title={draft.title}
               onTitleChange={(title) => updateDraft({ title })}
+              duration={duration}
+              onDurationChange={setDuration}
               channelName={channelName}
               onChannelNameChange={setChannelName}
               thumbnailFile={draft.thumbnailFile}

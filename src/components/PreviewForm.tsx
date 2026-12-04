@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ChangeEvent, ReactNode } from 'react';
 import type { Theme } from '../theme';
 import type { CopyImageResult } from '../copyImage';
+import { parseClockDuration } from '../parseDuration';
 
 export type ViewMode = 'desktop' | 'mobile';
 export type Format = 'video' | 'short';
@@ -42,6 +43,8 @@ interface PreviewFormProps {
   position: number;
   onPositionChange: (position: number) => void;
   onShuffle: () => void;
+  duration: string;
+  onDurationChange: (duration: string) => void;
   onCopyImage: () => Promise<CopyImageResult>;
 }
 
@@ -79,6 +82,8 @@ export function PreviewForm({
   position,
   onPositionChange,
   onShuffle,
+  duration,
+  onDurationChange,
   onCopyImage,
 }: PreviewFormProps) {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
@@ -171,6 +176,24 @@ export function PreviewForm({
           <p className="mt-1.5 text-xs text-amber-600">YouTube rejects thumbnails over 2MB</p>
         )}
       </Field>
+
+      {!isShort && (
+        <Field label="Duration" hint="As shown on the thumbnail, e.g. 11:45 or 1:07:16">
+          <input
+            type="text"
+            inputMode="numeric"
+            value={duration}
+            onChange={(event) => onDurationChange(event.target.value)}
+            placeholder="11:45"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900"
+          />
+          {parseClockDuration(duration) === null && (
+            <p className="mt-1.5 text-xs text-amber-600">
+              Use M:SS or H:MM:SS. Showing 11:45 until it's valid.
+            </p>
+          )}
+        </Field>
+      )}
 
       <Field label="Avatar" hint="Optional. Falls back to a lettered circle.">
         <input

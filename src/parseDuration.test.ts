@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseIsoDuration } from './parseDuration';
+import { parseClockDuration, parseIsoDuration } from './parseDuration';
 
 describe('parseIsoDuration', () => {
   it('parses hours, minutes and seconds', () => {
@@ -22,5 +22,30 @@ describe('parseIsoDuration', () => {
   it('returns zero for malformed input', () => {
     expect(parseIsoDuration('')).toBe(0);
     expect(parseIsoDuration('nonsense')).toBe(0);
+  });
+});
+
+describe('parseClockDuration', () => {
+  it('parses M:SS and H:MM:SS', () => {
+    expect(parseClockDuration('11:45')).toBe(705);
+    expect(parseClockDuration('1:07:16')).toBe(4036);
+    expect(parseClockDuration(' 0:45 ')).toBe(45);
+  });
+
+  it('treats a bare number as seconds', () => {
+    expect(parseClockDuration('45')).toBe(45);
+  });
+
+  it('allows long minute counts without an hours field', () => {
+    expect(parseClockDuration('75:00')).toBe(4500);
+  });
+
+  it('rejects malformed, zero and out-of-range values', () => {
+    expect(parseClockDuration('')).toBeNull();
+    expect(parseClockDuration('abc')).toBeNull();
+    expect(parseClockDuration('1:2:3:4')).toBeNull();
+    expect(parseClockDuration('0:00')).toBeNull();
+    expect(parseClockDuration('5:60')).toBeNull();
+    expect(parseClockDuration('1:60:00')).toBeNull();
   });
 });
