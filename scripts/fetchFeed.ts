@@ -85,6 +85,36 @@ async function fetchChannelInfo(
   return info;
 }
 
+// Videos taken down after charting still appear in the API response for a
+// while, but their thumbnails 404. Check each one and drop the dead ones so
+// the preview never shows a broken card.
+async function hasLiveThumbnail(videoId: string): Promise<boolean> {
+  try {
+    const response = await fetch(`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, {
+      method: 'HEAD',
+    });
+    return response.ok;
+  } catch {
+    // A network blip is not proof the video is gone; keep it.
+    return true;
+  }
+}
+
+async function findDeadThumbnails(videoIds: string[]): Promise<Set<string>> {
+  const dead = new Set<string>();
+  const CONCURRENCY = 16;
+  for (let start = 0; start < videoIds.length; start += CONCURRENCY) {
+    const batch = videoIds.slice(start, start + CONCURRENCY);
+    const results = await Promise.all(batch.map(hasLiveThumbnail));
+    batch.forEach((id, index) => {
+      if (!results[index]) {
+        dead.add(id);
+      }
+    });
+  }
+  return dead;
+}
+
 async function fetchRealFeed(apiKey: string): Promise<FeedFile> {
   const perRegion: Record<string, VideoListItem[]> = {};
   const channelIds = new Set<string>();
@@ -96,22 +126,34 @@ async function fetchRealFeed(apiKey: string): Promise<FeedFile> {
 
   const channelInfo = await fetchChannelInfo(apiKey, [...channelIds]);
 
+  const allIds = [
+    ...new Set(REGIONS.flatMap((region) => perRegion[region].map((item) => item.id))),
+  ];
+  const deadIds = await findDeadThumbnails(allIds);
+  if (deadIds.size > 0) {
+    console.log(
+      `Dropping ${deadIds.size} video(s) with missing thumbnails: ${[...deadIds].join(', ')}`,
+    );
+  }
+
   const regions: Record<string, FeedVideo[]> = {};
   for (const region of REGIONS) {
-    regions[region] = perRegion[region].map((item) => {
-      const channel = channelInfo.get(item.snippet.channelId);
-      return {
-        id: item.id,
-        title: item.snippet.title,
-        channelName: item.snippet.channelTitle,
-        channelHandle: channel?.handle ?? '',
-        avatarUrl: channel?.avatarUrl ?? '',
-        viewCount: Number(item.statistics?.viewCount ?? 0),
-        publishedAt: item.snippet.publishedAt,
-        durationSeconds: parseIsoDuration(item.contentDetails.duration),
-        categoryId: item.snippet.categoryId,
-      };
-    });
+    regions[region] = perRegion[region]
+      .filter((item) => !deadIds.has(item.id))
+      .map((item) => {
+        const channel = channelInfo.get(item.snippet.channelId);
+        return {
+          id: item.id,
+          title: item.snippet.title,
+          channelName: item.snippet.channelTitle,
+          channelHandle: channel?.handle ?? '',
+          avatarUrl: channel?.avatarUrl ?? '',
+          viewCount: Number(item.statistics?.viewCount ?? 0),
+          publishedAt: item.snippet.publishedAt,
+          durationSeconds: parseIsoDuration(item.contentDetails.duration),
+          categoryId: item.snippet.categoryId,
+        };
+      });
   }
 
   return { fetchedAt: new Date().toISOString(), regions };
