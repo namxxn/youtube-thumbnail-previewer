@@ -45,13 +45,14 @@ interface PreviewFormProps {
   onCopyImage: () => Promise<CopyImageResult>;
 }
 
-type CopyStatus = 'idle' | 'copying' | 'copied' | 'downloaded';
+type CopyStatus = 'idle' | 'copying' | 'copied' | 'downloaded' | 'failed';
 
 const COPY_LABELS: Record<CopyStatus, string> = {
   idle: 'Copy as image',
   copying: 'Copying…',
   copied: 'Copied!',
   downloaded: 'Downloaded',
+  failed: 'Copy failed. Try again',
 };
 
 export function PreviewForm({
@@ -83,7 +84,7 @@ export function PreviewForm({
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 
   useEffect(() => {
-    if (copyStatus !== 'copied' && copyStatus !== 'downloaded') {
+    if (copyStatus === 'idle' || copyStatus === 'copying') {
       return;
     }
     const timer = setTimeout(() => setCopyStatus('idle'), 2000);
@@ -94,8 +95,9 @@ export function PreviewForm({
     setCopyStatus('copying');
     try {
       setCopyStatus(await onCopyImage());
-    } catch {
-      setCopyStatus('idle');
+    } catch (error) {
+      console.error('Copy as image failed', error);
+      setCopyStatus('failed');
     }
   };
   const isShort = format === 'short';

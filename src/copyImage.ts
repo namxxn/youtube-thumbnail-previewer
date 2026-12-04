@@ -41,6 +41,12 @@ export async function copyPreviewImage(
 const IS_WEBKIT =
   typeof navigator !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
+// Mid-grey 1x1 PNG drawn in place of any thumbnail that fails to load (for
+// example a deleted video whose ytimg URL now 404s). Without it html-to-image
+// rejects the whole render on a single broken image.
+const IMAGE_PLACEHOLDER =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
 async function renderBlob(
   node: HTMLElement,
   backgroundColor: string,
@@ -48,6 +54,9 @@ async function renderBlob(
 ): Promise<Blob> {
   await document.fonts.ready;
   const height = maxHeight ? Math.min(maxHeight, node.offsetHeight) : node.offsetHeight;
+  // The frame is CSS-scaled on screen, so convert the crop line to screen px.
+  const frameRect = node.getBoundingClientRect();
+  const cropBottom = frameRect.top + height * (frameRect.height / node.offsetHeight);
   const options = {
     // Capture at natural size: strip the fit-to-viewport transform (applied to
     // the clone only) and render against the theme background at 2x for sharpness.
@@ -59,6 +68,11 @@ async function renderBlob(
     // margins resolving to pixel offsets that would shift the capture.
     // overflow:hidden clips everything below the crop height.
     style: { transform: 'none', margin: '0', overflow: 'hidden' },
+    imagePlaceholder: IMAGE_PLACEHOLDER,
+    // Skip images below the crop: they would be fetched and embedded for
+    // nothing, and each one is another chance for the render to fail.
+    filter: (child: HTMLElement) =>
+      !(child instanceof HTMLImageElement) || child.getBoundingClientRect().top < cropBottom,
   };
   let blob: Blob | null = null;
   for (let pass = 0; pass < (IS_WEBKIT ? 3 : 1); pass += 1) {
