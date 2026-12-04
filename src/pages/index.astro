@@ -1,24 +1,87 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { App } from '../App';
+import feedData from '../data/feed.json';
+import type { FeedFile } from '../feedTypes';
+import { REGIONS } from '../feedConstants';
+import { computeFeedStats, LONG_TITLE_CHARS } from '../feedStats';
+import { formatLongDate } from '../formatDate';
+import { MAX_THUMBNAIL_LABEL, THUMBNAIL_SPECS } from '../thumbnailSpecs';
 
 const title = 'YouTube Thumbnail Tester: Preview Your Thumbnail in a Real Feed';
 const description =
   'See your thumbnail and title in a YouTube home feed before you publish, on desktop, mobile and the Shorts shelf. Free, and your images never leave your browser.';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'YouTube Thumbnail Previewer',
-  url: Astro.site?.href,
-  description,
-  applicationCategory: 'MultimediaApplication',
-  operatingSystem: 'Any',
-  browserRequirements: 'Requires JavaScript',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-};
+const feed = feedData as FeedFile;
+const stats = computeFeedStats(feed);
+const regionNames = Object.keys(feed.regions).map(
+  (code) => {
+    const label = REGIONS.find((region) => region.code === code)?.label ?? code;
+    // "the United States", "the United Kingdom".
+    return label.startsWith('United ') ? `the ${label}` : label;
+  },
+);
+const regionList =
+  regionNames.length > 1
+    ? `${regionNames.slice(0, -1).join(', ')} and ${regionNames.at(-1)}`
+    : regionNames[0];
+const video = THUMBNAIL_SPECS.video;
+const short = THUMBNAIL_SPECS.short;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'YouTube Thumbnail Tester',
+    url: Astro.site?.href,
+    description,
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
   <App client:load />
+
+  <article class="prose-content mx-auto max-w-3xl px-6 pt-4 pb-16">
+    <h2>How to use the thumbnail tester</h2>
+    <ol>
+      <li>Upload your thumbnail, then type your title and channel name. Add your channel avatar if you want it in the preview.</li>
+      <li>Set where your video sits in the feed. Switch between desktop and mobile, light and dark mode, and long-form and Shorts.</li>
+      <li>Change the region or category to compare your thumbnail with videos trending there. Shuffle for a different mix.</li>
+      <li>Click <strong>Copy as image</strong> to share the preview. On desktop it copies the first screen, the part a viewer sees before scrolling.</li>
+    </ol>
+
+    <h2>Where the other videos come from</h2>
+    <p>
+      The videos around yours are real. They are the most popular videos on YouTube in {regionList},
+      taken from YouTube's official API. The current snapshot has {stats.videoCount} videos and was
+      fetched on {formatLongDate(stats.fetchedAt)}.
+    </p>
+
+    <h2>How long trending titles are</h2>
+    <p>
+      In the current snapshot, the median title is {stats.medianTitleLength} characters, and
+      {' '}{Math.round(stats.longTitleShare * 100)}% of titles are longer than {LONG_TITLE_CHARS} characters.
+      Feeds show at most two lines of a title, so the end of a long title is often cut off. Type
+      yours into the tester to see where it breaks.
+    </p>
+
+    <h2>Thumbnail size</h2>
+    <p>
+      YouTube recommends {video.recommendedWidth}×{video.recommendedHeight} pixels ({video.aspectLabel})
+      for video thumbnails and {short.recommendedWidth}×{short.recommendedHeight} ({short.aspectLabel})
+      for Shorts, with files up to {MAX_THUMBNAIL_LABEL}.
+      <a href="/youtube-thumbnail-size">Check your image against every rule</a>.
+    </p>
+
+    <h2>Privacy</h2>
+    <p>
+      Your thumbnail, avatar and title stay in your browser. Nothing is uploaded or stored. The site
+      counts page visits with Vercel Web Analytics, which doesn't use cookies.
+    </p>
+  </article>
 </BaseLayout>

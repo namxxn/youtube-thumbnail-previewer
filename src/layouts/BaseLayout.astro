@@ -1,12 +1,13 @@
 ---
 import Analytics from '@vercel/analytics/astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import '../index.css';
 
 interface Props {
   title: string;
   description: string;
-  /** Structured data for this page; serialized as JSON-LD. */
-  jsonLd?: Record<string, unknown>;
+  /** Structured data for this page; each entry is serialized as JSON-LD. */
+  jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
 }
 
@@ -33,10 +34,15 @@ const canonical = new URL(cleanPath, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {
+      jsonLd?.map((data) => (
+        <script type="application/ld+json" set:html={JSON.stringify(data)} />
+      ))
+    }
   </head>
-  <body>
+  <body class="bg-neutral-100">
     <slot />
+    <SiteFooter />
     <Analytics />
   </body>
 </html>

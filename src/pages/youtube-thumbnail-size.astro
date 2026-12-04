@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ThumbnailChecker } from '../components/ThumbnailChecker';
+import { formatLongDate } from '../formatDate';
+import {
+  MAX_THUMBNAIL_LABEL,
+  SPEC_CHECKED_ON,
+  SPEC_SOURCE_URL,
+  THUMBNAIL_SPECS,
+} from '../thumbnailSpecs';
+
+const video = THUMBNAIL_SPECS.video;
+const short = THUMBNAIL_SPECS.short;
+const checked = formatLongDate(SPEC_CHECKED_ON);
+
+const title = `YouTube Thumbnail Size: ${video.recommendedWidth}×${video.recommendedHeight}, Shorts ${short.recommendedWidth}×${short.recommendedHeight}`;
+const description = `YouTube recommends ${video.recommendedWidth}×${video.recommendedHeight} (${video.aspectLabel}) for video thumbnails and ${short.recommendedWidth}×${short.recommendedHeight} (${short.aspectLabel}) for Shorts, up to ${MAX_THUMBNAIL_LABEL}. Check your own image against each rule in your browser.`;
+
+const site = Astro.site?.href.replace(/\/$/, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Thumbnail tester', item: `${site}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'YouTube thumbnail size',
+        item: `${site}/youtube-thumbnail-size`,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <main class="bg-neutral-100 px-6 py-10">
+    <article class="prose-content mx-auto max-w-3xl">
+      <nav aria-label="Breadcrumb" class="text-sm text-neutral-500">
+        <a href="/" class="no-underline hover:underline">Thumbnail tester</a> / Thumbnail size
+      </nav>
+      <h1 class="mt-3 text-3xl font-semibold text-neutral-900">YouTube thumbnail size</h1>
+      <p class="text-lg">
+        YouTube recommends {video.recommendedWidth}×{video.recommendedHeight} pixels for video
+        thumbnails and {short.recommendedWidth}×{short.recommendedHeight} for Shorts. The minimum is
+        {' '}{video.minSide} pixels wide for videos and {short.minSide} pixels tall for Shorts. Files
+        can be up to {MAX_THUMBNAIL_LABEL}, as JPG or PNG.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            <th scope="col">Video</th>
+            <th scope="col">Short</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Recommended size</th>
+            <td>{video.recommendedWidth} × {video.recommendedHeight} px</td>
+            <td>{short.recommendedWidth} × {short.recommendedHeight} px</td>
+          </tr>
+          <tr>
+            <th scope="row">Aspect ratio</th>
+            <td>{video.aspectLabel}</td>
+            <td>{short.aspectLabel}</td>
+          </tr>
+          <tr>
+            <th scope="row">Minimum</th>
+            <td>{video.minSide} px wide</td>
+            <td>{short.minSide} px tall</td>
+          </tr>
+          <tr>
+            <th scope="row">File types</th>
+            <td>JPG or PNG</td>
+            <td>JPG or PNG</td>
+          </tr>
+          <tr>
+            <th scope="row">Maximum file size</th>
+            <td>{MAX_THUMBNAIL_LABEL}</td>
+            <td>{MAX_THUMBNAIL_LABEL} (desktop)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="text-sm text-neutral-500">
+        Source: YouTube Help, <a href={SPEC_SOURCE_URL} rel="noopener">Add custom thumbnails on YouTube</a>.
+        Checked on {checked}.
+      </p>
+
+      <h2>Check your thumbnail</h2>
+      <p>
+        Choose an image to check its file type, file size, dimensions and aspect ratio against the
+        rules above, and to see it at the size it appears in a desktop feed.
+      </p>
+    </article>
+
+    <div class="mx-auto mt-6 max-w-3xl">
+      <ThumbnailChecker client:visible />
+    </div>
+
+    <article class="prose-content mx-auto max-w-3xl">
+      <h2>Is 1280 × 720 still the right size?</h2>
+      <p>
+        It still works: 1280 × 720 is 16:9 and above the {video.minSide}-pixel minimum. Older guides
+        list 1280 × 720 with a 2 MB limit, which was YouTube's earlier guidance. YouTube now
+        recommends {video.recommendedWidth} × {video.recommendedHeight}, asks for an image as large
+        as possible, and accepts files up to {MAX_THUMBNAIL_LABEL}.
+      </p>
+
+      <h2>File size limits by device</h2>
+      <ul>
+        <li>Desktop: {MAX_THUMBNAIL_LABEL} for video, Shorts and podcast thumbnails.</li>
+        <li>Mobile: {MAX_THUMBNAIL_LABEL} for video thumbnails and 10 MB for podcasts.</li>
+      </ul>
+
+      <h2>Shorts thumbnails</h2>
+      <p>
+        Shorts take a {short.aspectLabel} thumbnail. To set one, open YouTube Studio, go to Content,
+        then Shorts, select the Short and choose <em>Upload file</em> under Thumbnail.
+      </p>
+      <p>
+        If a vertical video has a 16:9 custom thumbnail, YouTube replaces it with an auto-generated
+        4:5 thumbnail on the Home, Explore and Subscriptions pages. Your custom thumbnail still
+        appears in the watch feed, in watch history and on non-mobile platforms.
+      </p>
+
+      <h2>Who can upload a custom thumbnail</h2>
+      <ul>
+        <li>Your account has to be <a href="https://www.youtube.com/verify" rel="noopener">verified</a>.</li>
+        <li>
+          Each channel has a daily upload limit for custom thumbnails. It varies by country or region
+          and channel history, and Community Guidelines strikes lower it.
+        </li>
+        <li>
+          Thumbnails must follow YouTube's Community Guidelines. A rejected thumbnail can bring a
+          strike, and repeat offenses can remove custom thumbnails for 30 days.
+        </li>
+      </ul>
+
+      <h2>See it in a real feed</h2>
+      <p>
+        The right size is only half of it. <a href="/">Put your thumbnail and title in a YouTube
+        home feed</a> next to trending videos to see whether it stands out at the size viewers see.
+      </p>
+    </article>
+  </main>
+</BaseLayout>

@@ -3,6 +3,7 @@ import type { ChangeEvent, ReactNode } from 'react';
 import type { Theme } from '../theme';
 import type { CopyImageResult } from '../copyImage';
 import { parseClockDuration } from '../parseDuration';
+import { MAX_THUMBNAIL_BYTES } from '../thumbnailSpecs';
 
 export type ViewMode = 'desktop' | 'mobile';
 export type Format = 'video' | 'short';
@@ -13,8 +14,6 @@ export interface CategoryOption {
 }
 
 const TITLE_LIMIT = 70;
-// YouTube rejects custom thumbnails above 2MB; the preview still renders them.
-const YOUTUBE_THUMBNAIL_BYTES = 2 * 1024 * 1024;
 // Long-form can sit anywhere in the first rows; a Short only matters within the
 // six cards the desktop shelf shows.
 const MAX_POSITION: Record<Format, number> = { video: 12, short: 6 };
@@ -172,8 +171,8 @@ export function PreviewForm({
           className="block w-full text-sm text-neutral-600 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-900 file:px-3 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-neutral-700"
         />
         {thumbnailFile && <p className="mt-1.5 text-xs text-neutral-500">{thumbnailFile.name}</p>}
-        {thumbnailFile && thumbnailFile.size > YOUTUBE_THUMBNAIL_BYTES && (
-          <p className="mt-1.5 text-xs text-amber-600">YouTube rejects thumbnails over 2MB</p>
+        {thumbnailFile && thumbnailFile.size > MAX_THUMBNAIL_BYTES && (
+          <p className="mt-1.5 text-xs text-amber-600">YouTube rejects thumbnails over 50 MB</p>
         )}
       </Field>
 

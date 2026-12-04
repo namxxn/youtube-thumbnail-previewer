@@ -115,7 +115,7 @@ export function App() {
       <div className="mx-auto flex max-w-[1760px] flex-col gap-6 p-6 lg:flex-row">
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200">
-            <h1 className="text-lg font-semibold">Thumbnail Previewer</h1>
+            <h1 className="text-lg font-semibold">YouTube Thumbnail Tester</h1>
             <p className="mt-1 mb-6 text-sm text-neutral-500">
               See how your video looks in the feed. Nothing is uploaded.
             </p>
