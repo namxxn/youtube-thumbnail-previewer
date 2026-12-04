@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, REGIONS } from './feedConstants';
 import { colorFromString } from './random';
 import { PreviewForm } from './components/PreviewForm';
 import type { CategoryOption, Format, ViewMode } from './components/PreviewForm';
-import { DesktopPreview } from './components/DesktopPreview';
+import { DesktopPreview, DESKTOP_VIEWPORT_HEIGHT } from './components/DesktopPreview';
 import { MobilePreview } from './components/MobilePreview';
 import { ShortsPreview } from './components/ShortsPreview';
 
@@ -66,6 +66,7 @@ export function App() {
     return copyPreviewImage(node, {
       backgroundColor: THEMES[theme].bg,
       fileName: `yt-preview-${isShort ? 'shorts' : viewMode}.png`,
+      maxHeight: !isShort && viewMode === 'desktop' ? DESKTOP_VIEWPORT_HEIGHT : undefined,
     });
   }, [theme, viewMode, isShort]);
 

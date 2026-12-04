@@ -23,6 +23,9 @@ import {
 // 1440px signed-out layout with the rail collapsed to 72px. At this width
 // YouTube shows 4 columns; a 5th column only appears at viewport >= 1600.
 const DESKTOP_WIDTH = 1440;
+// What a viewer sees without scrolling on a 1440x900 laptop screen; the
+// copied image is cropped to this so it matches a real first glance.
+export const DESKTOP_VIEWPORT_HEIGHT = 900;
 const CARDS_BEFORE_SHORTS = 8; // Two full rows of four before the Shorts shelf.
 const SHORT_CARD_WIDTH = 210;
 

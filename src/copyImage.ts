@@ -5,13 +5,15 @@ export type CopyImageResult = 'copied' | 'downloaded';
 interface CopyImageOptions {
   backgroundColor: string;
   fileName: string;
+  /** Crop the capture to this many CSS px from the top, like a browser viewport. */
+  maxHeight?: number;
 }
 
 export async function copyPreviewImage(
   node: HTMLElement,
-  { backgroundColor, fileName }: CopyImageOptions,
+  { backgroundColor, fileName, maxHeight }: CopyImageOptions,
 ): Promise<CopyImageResult> {
-  const blobPromise = renderBlob(node, backgroundColor);
+  const blobPromise = renderBlob(node, backgroundColor, maxHeight);
 
   if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
     try {
@@ -39,18 +41,24 @@ export async function copyPreviewImage(
 const IS_WEBKIT =
   typeof navigator !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-async function renderBlob(node: HTMLElement, backgroundColor: string): Promise<Blob> {
+async function renderBlob(
+  node: HTMLElement,
+  backgroundColor: string,
+  maxHeight?: number,
+): Promise<Blob> {
   await document.fonts.ready;
+  const height = maxHeight ? Math.min(maxHeight, node.offsetHeight) : node.offsetHeight;
   const options = {
     // Capture at natural size: strip the fit-to-viewport transform (applied to
     // the clone only) and render against the theme background at 2x for sharpness.
     width: node.offsetWidth,
-    height: node.offsetHeight,
+    height,
     pixelRatio: 2,
     backgroundColor,
     // transform:none renders the clone unscaled; margin:0 guards against auto
     // margins resolving to pixel offsets that would shift the capture.
-    style: { transform: 'none', margin: '0' },
+    // overflow:hidden clips everything below the crop height.
+    style: { transform: 'none', margin: '0', overflow: 'hidden' },
   };
   let blob: Blob | null = null;
   for (let pass = 0; pass < (IS_WEBKIT ? 3 : 1); pass += 1) {
