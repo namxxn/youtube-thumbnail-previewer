@@ -1,0 +1,227 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import data from '../../data/titleCutoffs.json';
+import { formatLongDate } from '../../formatDate';
+
+const TITLE_HELP_URL = 'https://support.google.com/youtube/answer/57404';
+const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+const n = data.videoCount;
+const { desktop, mobile } = data;
+const regionLabel: Record<string, string> = {
+  US: 'United States',
+  GB: 'United Kingdom',
+  IN: 'India',
+};
+---
+
+<GuideLayout slug="youtube-title-character-limit" metaTitle="YouTube Title Character Limit: Where Titles Get Cut Off (Measured)">
+  <p class="text-lg">
+    YouTube lets a title run to 100 characters, but the home feed on a computer usually shows
+    about {Math.round(desktop.medianVisible)} before it cuts the rest off with "…". We measured{' '}
+    {n} trending titles: {pct(desktop.cut, n)} were cut off on desktop and {pct(mobile.cut, n)} on
+    a phone, so put the words that matter in the first {desktop.minVisible - 2} characters.
+  </p>
+
+  <h2>The limit: 100 characters</h2>
+  <p>
+    YouTube's help page says video titles have a limit of 100 characters and cannot include
+    invalid characters (<a href={TITLE_HELP_URL}>Edit video settings</a>). Spaces, emoji and
+    hashtags all count. {data.atLimit} of the {n} trending titles we measured use all 100.
+  </p>
+  <p>
+    The limit is not the problem. The feed is. Next to the thumbnail, YouTube shows at most two
+    lines of the title, and anything that doesn't fit is replaced by an ellipsis.
+  </p>
+
+  <h2>How many characters the feed shows</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"></th>
+        <th scope="col">Desktop</th>
+        <th scope="col">Phone</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Titles cut off</th>
+        <td>{desktop.cut} of {n} ({pct(desktop.cut, n)})</td>
+        <td>{mobile.cut} of {n} ({pct(mobile.cut, n)})</td>
+      </tr>
+      <tr>
+        <th scope="row">Characters shown when cut (median)</th>
+        <td>{Math.round(desktop.medianVisible)}</td>
+        <td>{Math.round(mobile.medianVisible)}</td>
+      </tr>
+      <tr>
+        <th scope="row">Characters shown when cut (range)</th>
+        <td>{desktop.minVisible} to {desktop.maxVisible}</td>
+        <td>{mobile.minVisible} to {mobile.maxVisible}</td>
+      </tr>
+      <tr>
+        <th scope="row">Shortest title that was cut</th>
+        <td>{desktop.shortestCut} characters</td>
+        <td>{mobile.shortestCut} characters</td>
+      </tr>
+      <tr>
+        <th scope="row">Longest title that fit</th>
+        <td>{desktop.longestUncut} characters</td>
+        <td>{mobile.longestUncut} characters</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    There is no fixed character count, because the cut happens where two lines fill up, and
+    letters have different widths. A title full of wide letters like M and W runs out of room
+    sooner than one full of i, l and t. That is why one desktop title was cut after{' '}
+    {desktop.minVisible} characters while another fit {desktop.longestUncut}.
+  </p>
+  <p>
+    Phones show more because the title runs across almost the full width of the screen, in
+    slightly smaller text.
+  </p>
+
+  <h2>Longer titles get cut much more often</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Title length</th>
+        <th scope="col">Titles</th>
+        <th scope="col">Cut on desktop</th>
+        <th scope="col">Cut on phone</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        data.lengthBuckets.map((bucket) => (
+          <tr>
+            <td>
+              {bucket.from === 1 ? 'Up to 40' : `${bucket.from} to ${bucket.to}`} characters
+            </td>
+            <td>{bucket.count}</td>
+            <td>
+              {bucket.cutDesktop} ({pct(bucket.cutDesktop, bucket.count)})
+            </td>
+            <td>
+              {bucket.cutMobile} ({pct(bucket.cutMobile, bucket.count)})
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>
+    Under 60 characters, almost nothing is cut. Past 80, nearly everything is cut on desktop.
+    The middle is where letter widths decide.
+  </p>
+
+  <h2>Capital letters cost a few characters</h2>
+  <p>
+    We set the same {data.caseTest.length}-character title three ways. On desktop the feed showed{' '}
+    {data.caseTest.desktop.lowercase} characters in lowercase, {data.caseTest.desktop.titleCase} in
+    Title Case and {data.caseTest.desktop.allCaps} in ALL CAPS. On a phone it was{' '}
+    {data.caseTest.mobile.lowercase}, {data.caseTest.mobile.titleCase} and{' '}
+    {data.caseTest.mobile.allCaps}. Capitals are wider, so an all-caps title loses a few
+    characters, but it matters less than the length of the title.
+  </p>
+
+  <h2>Hashtags in titles</h2>
+  <p>
+    {data.hashtags.titles} of the {n} titles ({pct(data.hashtags.titles, n)}) included at least one
+    hashtag. {data.hashtags.cutDesktop} of those were cut off on desktop, and in{' '}
+    {data.hashtags.someHashtagHidden} of them at least one hashtag fell in the hidden part. Every
+    hashtag adds length, and a title with several of them is likely to lose some.
+  </p>
+
+  <h2>By country and category</h2>
+  <p>Titles trending in India were much longer than those in the US and UK.</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Trending in</th>
+        <th scope="col">Median length</th>
+        <th scope="col">Cut on desktop</th>
+        <th scope="col">Cut on phone</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        data.regions.map((region) => (
+          <tr>
+            <td>{regionLabel[region.code] ?? region.code}</td>
+            <td>{Math.round(region.medianLength)} characters</td>
+            <td>{pct(region.cutDesktop, region.count)}</td>
+            <td>{pct(region.cutMobile, region.count)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>Among categories with at least 20 videos, music titles were cut most often:</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Category</th>
+        <th scope="col">Videos</th>
+        <th scope="col">Median length</th>
+        <th scope="col">Cut on desktop</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        data.categories.map((category) => (
+          <tr>
+            <td>{category.name}</td>
+            <td>{category.count}</td>
+            <td>{Math.round(category.medianLength)} characters</td>
+            <td>{pct(category.cutDesktop, category.count)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>
+    Music titles often follow the pattern "Artist - Song (Official Video)", where the end of the
+    title is a label rather than something a viewer needs to read.
+  </p>
+
+  <h2>What to do with this</h2>
+  <ul>
+    <li>
+      Put the words that make someone click in the first {desktop.minVisible - 2} characters. Those
+      show on every screen size we measured.
+    </li>
+    <li>
+      Use the rest of the 100 characters for things that can be cut: a series name, an episode
+      number, a hashtag.
+    </li>
+    <li>
+      Check the exact break for your title rather than counting characters. Type it into the{' '}
+      <a href="/">previewer</a> and switch between desktop and mobile.
+    </li>
+  </ul>
+
+  <h2>How we measured</h2>
+  <p>
+    We took the {n} unique videos in the site's trending feed (the most popular videos in the
+    United States, United Kingdom and India, from YouTube's API, fetched{' '}
+    {formatLongDate(data.feedFetchedAt)}). We rendered each title in the previewer's copy of the
+    feed and recorded where the two-line limit cut it:
+  </p>
+  <ul>
+    <li>
+      Desktop: the home feed at 1440 pixels wide, four videos per row, titles in Roboto Medium at{' '}
+      {desktop.fontSize}px in a {desktop.titleWidth}-pixel column.
+    </li>
+    <li>
+      Phone: a 390-pixel-wide screen, titles at {mobile.fontSize}px in a {mobile.titleWidth}-pixel
+      column.
+    </li>
+  </ul>
+  <p>
+    YouTube's real layout changes with window size, so a bigger or smaller window will cut
+    titles at slightly different points. Titles in scripts that Roboto doesn't cover, such as
+    Hindi, were measured with the browser's fallback font. Character counts include spaces and
+    count each emoji as one character.
+  </p>
+</GuideLayout>

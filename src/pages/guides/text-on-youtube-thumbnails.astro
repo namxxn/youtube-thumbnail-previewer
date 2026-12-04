@@ -1,0 +1,140 @@
+---
+import FeedCardFigure from '../../components/FeedCardFigure.astro';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+// Measured in headless Chrome: Montserrat Black, set as large as it fits in a
+// 720 × 560 box on a 1280 × 720 thumbnail. capHeight is the height of a capital
+// letter in thumbnail pixels.
+const FULL_WIDTH = 1280;
+const DESKTOP_CARD = 318;
+const PHONE_CARD = 390;
+// Roboto's capital letters are 0.711 of its font size; feed titles are 16px on
+// desktop and 14px on a phone.
+const TITLE_CAPS = { desktop: 16 * 0.711, phone: 14 * 0.711 };
+
+const versions = [
+  { slug: 'words-2', words: 2, text: '30 DAYS', lines: 2, capHeight: 172.6 },
+  { slug: 'words-5', words: 5, text: 'I BUILT A TINY HOUSE', lines: 3, capHeight: 128 },
+  { slug: 'words-9', words: 9, text: 'I BUILT A HOUSE WITH NO MONEY OR EXPERIENCE', lines: 5, capHeight: 73.9 },
+].map((version) => ({
+  ...version,
+  desktop: (version.capHeight * DESKTOP_CARD) / FULL_WIDTH,
+  phone: (version.capHeight * PHONE_CARD) / FULL_WIDTH,
+}));
+const [two, five, nine] = versions;
+const px = (value: number) => `${value.toFixed(1)}px`;
+const shrink = (from: number, to: number) => `${Math.round((1 - to / from) * 100)}%`;
+const times = (a: number, b: number) => (a / b).toFixed(1);
+const videoTitle = 'I Spent 30 Days Building a Tiny House With No Experience';
+---
+
+<GuideLayout slug="text-on-youtube-thumbnails" metaTitle="YouTube Thumbnail Text: How Much Fits (2, 5 and 9 Words Tested)">
+  <p class="text-lg">
+    Every word you add to a thumbnail makes all the words smaller. In our test, going from 2
+    words to 5 made the letters {shrink(two.capHeight, five.capHeight)} shorter, and going to 9
+    made them {shrink(two.capHeight, nine.capHeight)} shorter, at the size viewers see in the
+    feed. Use the fewest words that make the point, and leave the full sentence to the title.
+  </p>
+
+  <h2>The test</h2>
+  <p>
+    We made one thumbnail and put three different amounts of text on it: 2, 5 and 9 words. Each
+    time, the text was set as large as it would fit in the same space, the left side of the
+    image, in the same font (Montserrat Black, free on Google Fonts). Then we measured how tall a
+    capital letter is when the thumbnail is shown at feed size.
+  </p>
+  <p>
+    Here are the three versions at the width of one video in the YouTube home feed on a 1440-pixel
+    screen, with a title under each. If you're reading this on a computer at normal zoom, this is
+    the size a viewer sees.
+  </p>
+
+  <div class="mt-6 grid gap-8 sm:grid-cols-2">
+    {
+      versions.map((version) => (
+        <FeedCardFigure
+          src={`/guides/${version.slug}.jpg`}
+          alt={`Test thumbnail with ${version.words} words: ${version.text}`}
+          title={videoTitle}
+          caption={`${version.words} words: capitals ${px(version.desktop)} tall`}
+        />
+      ))
+    }
+  </div>
+
+  <h2>The measurements</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Words</th>
+        <th scope="col">Lines</th>
+        <th scope="col">Capital height, desktop feed</th>
+        <th scope="col">Capital height, phone feed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        versions.map((version) => (
+          <tr>
+            <td>{version.words}</td>
+            <td>{version.lines}</td>
+            <td>{px(version.desktop)}</td>
+            <td>{px(version.phone)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>
+    For comparison, the capital letters in the title under a thumbnail are about{' '}
+    {px(TITLE_CAPS.desktop)} tall on desktop and {px(TITLE_CAPS.phone)} on a phone.
+  </p>
+  <p>
+    All three versions are still bigger than the title text. The 9-word version's capitals are{' '}
+    {times(nine.desktop, TITLE_CAPS.desktop)} times the title's height, against{' '}
+    {times(two.desktop, TITLE_CAPS.desktop)} times for 2 words. The difference shows up as how
+    fast the text reads: the 2-word version is one glance, the 9-word version is five lines that
+    have to be read in order, and it covers nearly half the picture.
+  </p>
+
+  <h2>Where it gets worse</h2>
+  <p>
+    The feed is not the smallest place a thumbnail appears. In the list of suggested videos next
+    to a playing video, thumbnails are shown much smaller than in the home feed, and long text
+    shrinks with them. A thumbnail with a lot of text holds up worst there.
+  </p>
+
+  <h2>What to put on the thumbnail</h2>
+  <ul>
+    <li>
+      <strong>Don't repeat the title.</strong> The title is already right under the thumbnail. The
+      9-word version above says the same thing as the title, at a smaller size.
+    </li>
+    <li>
+      <strong>Add something the title doesn't say.</strong> A number, a result, a reaction or a
+      question. "30 DAYS" adds a fact that the picture can't show.
+    </li>
+    <li>
+      <strong>Stack short words.</strong> Two short lines can be set larger than one long line in
+      the same space, which is why the 2-word version breaks onto two lines.
+    </li>
+    <li>
+      <strong>Pick a narrow font if you need more words.</strong> Narrow fonts fit the same words
+      at a larger size. See <a href="/guides/youtube-thumbnail-fonts">thumbnail fonts, measured</a>.
+    </li>
+  </ul>
+  <p>
+    To check your own thumbnail, upload it to the <a href="/">previewer</a> and look at it on
+    desktop and mobile next to real trending videos.
+  </p>
+
+  <h2>How we measured</h2>
+  <p>
+    Each thumbnail is 1280 × 720 pixels. The text was fitted into a 720 × 560 pixel area on the
+    left, at the largest size that fit without breaking a word. We measured a capital H in the
+    rendered font, then scaled it to the feed: {DESKTOP_CARD} pixels wide for one video in the
+    desktop home feed at a 1440-pixel window (four videos per row), and {PHONE_CARD} pixels on a
+    390-pixel-wide phone screen. These are the sizes this site's previewer uses. YouTube's real
+    sizes change with window size.
+  </p>
+</GuideLayout>

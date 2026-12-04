@@ -1,9 +1,12 @@
 ---
 const links = [
-  { href: '/youtube-thumbnail-size', label: 'Guide' },
-  { href: '/about', label: 'About' },
+  { href: '/guides', label: 'Guides', section: ['/guides', '/youtube-thumbnail-size'] },
+  { href: '/about', label: 'About', section: ['/about'] },
 ];
 const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+// A link is highlighted on its own page and on the pages inside its section.
+const inSection = (paths: string[]) =>
+  paths.some((path) => current === path || current.startsWith(`${path}/`));
 ---
 
 <header class="px-6 pt-5">
@@ -29,7 +32,7 @@ const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/
             href={link.href}
             aria-current={current === link.href ? 'page' : undefined}
             class={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-              current === link.href
+              inSection(link.section)
                 ? 'bg-neutral-900 text-white'
                 : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
             }`}

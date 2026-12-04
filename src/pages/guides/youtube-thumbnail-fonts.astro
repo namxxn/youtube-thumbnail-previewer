@@ -1,0 +1,159 @@
+---
+import FeedCardFigure from '../../components/FeedCardFigure.astro';
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+// Measured in headless Chrome: "I QUIT MY JOB" on one line, set as large as it
+// fits in 720px of a 1280 × 720 thumbnail. capHeight is the height of a
+// capital letter in thumbnail pixels.
+const DESKTOP_SCALE = 318 / 1280;
+const PHONE_SCALE = 390 / 1280;
+const GOOGLE_FONTS = 'https://fonts.google.com/specimen/';
+
+const fonts = [
+  { slug: 'bebas-neue', name: 'Bebas Neue', specimen: 'Bebas+Neue', capHeight: 125.1, style: 'Condensed' },
+  { slug: 'anton', name: 'Anton', specimen: 'Anton', capHeight: 120.2, style: 'Condensed' },
+  { slug: 'bangers', name: 'Bangers', specimen: 'Bangers', capHeight: 119.3, style: 'Comic, slanted' },
+  { slug: 'oswald', name: 'Oswald Bold', specimen: 'Oswald', capHeight: 102.2, style: 'Condensed' },
+  { slug: 'luckiest-guy', name: 'Luckiest Guy', specimen: 'Luckiest+Guy', capHeight: 81.9, style: 'Rounded, playful' },
+  { slug: 'lilita-one', name: 'Lilita One', specimen: 'Lilita+One', capHeight: 77.5, style: 'Rounded' },
+  { slug: 'roboto', name: 'Roboto Black', specimen: 'Roboto', capHeight: 76.4, style: 'Regular width' },
+  { slug: 'inter', name: 'Inter Black', specimen: 'Inter', capHeight: 73.2, style: 'Regular width' },
+  { slug: 'poppins', name: 'Poppins Black', specimen: 'Poppins', capHeight: 72.6, style: 'Wide, geometric' },
+  { slug: 'montserrat', name: 'Montserrat Black', specimen: 'Montserrat', capHeight: 65.1, style: 'Wide, geometric' },
+  { slug: 'archivo-black', name: 'Archivo Black', specimen: 'Archivo+Black', capHeight: 60.6, style: 'Wide' },
+].map((font) => ({
+  ...font,
+  desktop: font.capHeight * DESKTOP_SCALE,
+  phone: font.capHeight * PHONE_SCALE,
+}));
+
+const tallest = fonts[0];
+const shortest = fonts[fonts.length - 1];
+const px = (value: number) => `${value.toFixed(1)}px`;
+const byName = (name: string) => fonts.find((font) => font.name === name)!;
+const montserrat = byName('Montserrat Black');
+const anton = byName('Anton');
+const videoTitle = 'I Quit My Job to Make Videos Full Time. Here Is What a Year Cost Me';
+---
+
+<GuideLayout slug="youtube-thumbnail-fonts" metaTitle="Best Fonts for YouTube Thumbnails (11 Free Fonts Measured at Feed Size)">
+  <p class="text-lg">
+    The font that matters most for a thumbnail is a narrow one. We set the same four words in 11
+    free fonts, in the same space: the narrowest, {tallest.name}, came out{' '}
+    {(tallest.capHeight / shortest.capHeight).toFixed(1)} times as tall as the widest,{' '}
+    {shortest.name}. For thumbnails with text, start with {anton.name} or {tallest.name}, and keep
+    a wide font like {montserrat.name} for one or two short words.
+  </p>
+
+  <h2>The test</h2>
+  <p>
+    Each font got the same thumbnail, the same words ("I QUIT MY JOB") and the same space: one
+    line, 720 pixels wide on a 1280 × 720 image. The words were set as large as they would fit.
+    Then we measured the height of a capital letter at the size the thumbnail appears in the
+    YouTube home feed. Taller letters are easier to read at a glance.
+  </p>
+  <p>
+    All 11 fonts are free to use, including commercially, and available on Google Fonts.
+  </p>
+
+  <h2>Results</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Font</th>
+        <th scope="col">Style</th>
+        <th scope="col">Capital height, desktop feed</th>
+        <th scope="col">Capital height, phone feed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        fonts.map((font) => (
+          <tr>
+            <td>
+              <a href={`${GOOGLE_FONTS}${font.specimen}`}>{font.name}</a>
+            </td>
+            <td>{font.style}</td>
+            <td>{px(font.desktop)}</td>
+            <td>{px(font.phone)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p>
+    The ranking follows letter width. Condensed fonts like Bebas Neue, Anton and Oswald pack
+    narrow letters, so the same words can be set taller in the same space. Wide geometric fonts
+    like Montserrat and Poppins look bold up close, but their letters take more room, so they
+    end up smaller.
+  </p>
+
+  <h2>Every font at feed size</h2>
+  <p>
+    These are shown at the width of one video in the desktop home feed. On a computer at normal
+    zoom, this is the size a viewer sees.
+  </p>
+  <div class="mt-6 grid gap-8 sm:grid-cols-2">
+    {
+      fonts.map((font) => (
+        <FeedCardFigure
+          src={`/guides/font-${font.slug}.jpg`}
+          alt={`"I QUIT MY JOB" set in ${font.name} on a test thumbnail`}
+          title={videoTitle}
+          caption={`${font.name}: capitals ${px(font.desktop)} tall`}
+        />
+      ))
+    }
+  </div>
+
+  <h2>What we'd pick</h2>
+  <ul>
+    <li>
+      <strong>Anton</strong> for most thumbnails. It is nearly as tall as Bebas Neue in the same
+      space, with heavier strokes, which hold up better when the thumbnail is small.
+    </li>
+    <li>
+      <strong>Bebas Neue</strong> when you need the most words in the least space. Its strokes are
+      thinner than Anton's, so give it an outline or a solid background behind it.
+    </li>
+    <li>
+      <strong>Bangers</strong> or <strong>Luckiest Guy</strong> for a playful channel. Bangers is
+      condensed and scored near the top. Luckiest Guy is wider, so use it for fewer words.
+    </li>
+    <li>
+      <strong>Montserrat Black</strong> or <strong>Poppins Black</strong> for one or two short
+      words. Stacked onto two lines, wide fonts can be set large again. See{' '}
+      <a href="/guides/text-on-youtube-thumbnails">how much text fits on a thumbnail</a>.
+    </li>
+  </ul>
+
+  <h2>Things that matter as much as the font</h2>
+  <ul>
+    <li>
+      <strong>An outline or shadow.</strong> Every test image has a black outline and a drop
+      shadow. Without them, white text on a busy picture can disappear at feed size.
+    </li>
+    <li>
+      <strong>Contrast.</strong> Bright text on a dark background, or the other way round. The
+      yellow word in the test images stands out because it differs from the rest of the image.
+    </li>
+    <li>
+      <strong>Fewer words.</strong> A narrow font buys room, but it doesn't change how long the
+      text takes to read.
+    </li>
+  </ul>
+  <p>
+    The best check is your own thumbnail next to real ones. Upload it to the{' '}
+    <a href="/">previewer</a> to see it in the feed.
+  </p>
+
+  <h2>How we measured</h2>
+  <p>
+    Each thumbnail is 1280 × 720 pixels. The words were set on one line at the largest size that
+    fit within 720 pixels, with a black outline 6% of the font size. We measured a capital H in
+    each font, then scaled it to the feed: 318 pixels wide for one video in the desktop home feed
+    at a 1440-pixel window, and 390 pixels on a 390-pixel-wide phone screen. These are the sizes
+    this site's previewer uses. YouTube's real sizes change with window size. Fonts were loaded
+    from the Fontsource packages of each Google Font, at the weight named in the table.
+  </p>
+</GuideLayout>

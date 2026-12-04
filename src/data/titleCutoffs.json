@@ -1,0 +1,153 @@
+{
+  "_note": "Measured once in headless Chrome from the feed snapshot below, by rendering every unique title in the previewer's card layouts. Re-measure when the post is updated.",
+  "measuredOn": "2026-12-04",
+  "feedFetchedAt": "2026-12-04T12:44:53.860Z",
+  "videoCount": 484,
+  "medianLength": 50.0,
+  "maxLength": 100,
+  "atLimit": 13,
+  "desktop": {
+    "titleWidth": 270,
+    "fontSize": 16,
+    "cut": 150,
+    "medianVisible": 66.5,
+    "minVisible": 47,
+    "maxVisible": 80,
+    "shortestCut": 56,
+    "longestUncut": 84
+  },
+  "mobile": {
+    "titleWidth": 318,
+    "fontSize": 14,
+    "cut": 49,
+    "medianVisible": 89,
+    "minVisible": 71,
+    "maxVisible": 97,
+    "shortestCut": 83,
+    "longestUncut": 100
+  },
+  "lengthBuckets": [
+    {
+      "from": 1,
+      "to": 40,
+      "count": 157,
+      "cutDesktop": 0,
+      "cutMobile": 0
+    },
+    {
+      "from": 41,
+      "to": 60,
+      "count": 141,
+      "cutDesktop": 5,
+      "cutMobile": 0
+    },
+    {
+      "from": 61,
+      "to": 70,
+      "count": 46,
+      "cutDesktop": 9,
+      "cutMobile": 0
+    },
+    {
+      "from": 71,
+      "to": 80,
+      "count": 33,
+      "cutDesktop": 30,
+      "cutMobile": 0
+    },
+    {
+      "from": 81,
+      "to": 90,
+      "count": 42,
+      "cutDesktop": 41,
+      "cutMobile": 9
+    },
+    {
+      "from": 91,
+      "to": 100,
+      "count": 65,
+      "cutDesktop": 65,
+      "cutMobile": 40
+    }
+  ],
+  "regions": [
+    {
+      "code": "US",
+      "count": 205,
+      "medianLength": 42,
+      "cutDesktop": 31,
+      "cutMobile": 11
+    },
+    {
+      "code": "GB",
+      "count": 203,
+      "medianLength": 43,
+      "cutDesktop": 38,
+      "cutMobile": 11
+    },
+    {
+      "code": "IN",
+      "count": 204,
+      "medianLength": 69.0,
+      "cutDesktop": 105,
+      "cutMobile": 37
+    }
+  ],
+  "categories": [
+    {
+      "name": "Music",
+      "count": 113,
+      "medianLength": 59,
+      "cutDesktop": 46
+    },
+    {
+      "name": "Comedy",
+      "count": 20,
+      "medianLength": 54.5,
+      "cutDesktop": 8
+    },
+    {
+      "name": "People & Blogs",
+      "count": 94,
+      "medianLength": 55.5,
+      "cutDesktop": 32
+    },
+    {
+      "name": "Science & Technology",
+      "count": 36,
+      "medianLength": 51.5,
+      "cutDesktop": 12
+    },
+    {
+      "name": "Entertainment",
+      "count": 78,
+      "medianLength": 47.0,
+      "cutDesktop": 20
+    },
+    {
+      "name": "Gaming",
+      "count": 117,
+      "medianLength": 45,
+      "cutDesktop": 19
+    }
+  ],
+  "caseTest": {
+    "length": 99,
+    "desktop": {
+      "titleCase": 64,
+      "allCaps": 61,
+      "lowercase": 72
+    },
+    "mobile": {
+      "titleCase": 91,
+      "allCaps": 81,
+      "lowercase": 92
+    }
+  },
+  "hashtags": {
+    "titles": 137,
+    "cutDesktop": 72,
+    "someHashtagHidden": 52,
+    "allHashtagsHidden": 12
+  }
+}

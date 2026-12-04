@@ -1,0 +1,19 @@
+---
+// A thumbnail shown at the width of one card in the desktop home feed
+// (318px), with a title under it in the feed's type, so readers see it at the
+// size a viewer would on a 1440px screen.
+interface Props {
+  src: string;
+  alt: string;
+  title: string;
+  caption?: string;
+}
+
+const { src, alt, title, caption } = Astro.props;
+---
+
+<figure class="my-0 w-[318px] max-w-full">
+  <img src={src} alt={alt} width="318" height="179" loading="lazy" class="aspect-video w-full rounded-xl bg-neutral-800 object-cover" />
+  <p class="mt-3! line-clamp-2 text-[16px] leading-[22px] font-medium text-neutral-900">{title}</p>
+  {caption && <figcaption class="mt-1 text-sm text-neutral-500">{caption}</figcaption>}
+</figure>

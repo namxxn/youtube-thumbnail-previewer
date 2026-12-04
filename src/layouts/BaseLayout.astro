@@ -10,9 +10,10 @@ interface Props {
   /** Structured data for this page; each entry is serialized as JSON-LD. */
   jsonLd?: Record<string, unknown>[];
   noindex?: boolean;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description, jsonLd, noindex = false } = Astro.props;
+const { title, description, jsonLd, noindex = false, ogType = 'website' } = Astro.props;
 // Pages build to flat .html files (build.format 'file') and Vercel serves them
 // without the extension (cleanUrls), so the canonical drops it too.
 const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1');
@@ -29,7 +30,7 @@ const canonical = new URL(cleanPath, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Thumbnail Previewer" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
