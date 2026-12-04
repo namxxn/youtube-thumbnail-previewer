@@ -1,31 +1,37 @@
 ---
 const links = [
-  { href: '/youtube-thumbnail-size', label: 'Size guide' },
+  { href: '/youtube-thumbnail-size', label: 'Size checker' },
   { href: '/about', label: 'About' },
 ];
 const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
 ---
 
-<header class="border-b border-neutral-200 bg-white">
-  <nav
-    aria-label="Main"
-    class="mx-auto flex max-w-[1760px] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 text-sm"
-  >
-    <a href="/" class="mr-auto font-semibold text-neutral-900">Thumbnail Previewer</a>
-    {
-      links.map((link) => (
-        <a
-          href={link.href}
-          aria-current={current === link.href ? 'page' : undefined}
-          class={
-            current === link.href
-              ? 'font-medium text-neutral-900'
-              : 'text-neutral-600 hover:text-neutral-900'
-          }
-        >
-          {link.label}
-        </a>
-      ))
-    }
+<header class="px-6 pt-5">
+  <nav aria-label="Main" class="mx-auto flex max-w-[1712px] items-center justify-between gap-4">
+    <a
+      href="/"
+      aria-label="Thumbnail Previewer home"
+      aria-current={current === '/' ? 'page' : undefined}
+      class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-neutral-200 transition hover:shadow-md"
+    >
+      <img src="/favicon.png" alt="" width="44" height="44" class="h-full w-full scale-[1.6] object-cover" />
+    </a>
+    <div class="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-neutral-200">
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={current === link.href ? 'page' : undefined}
+            class={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              current === link.href
+                ? 'bg-neutral-900 text-white'
+                : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
+            }`}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
   </nav>
 </header>
