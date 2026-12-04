@@ -1,0 +1,32 @@
+---
+const links = [
+  { href: '/', label: 'Thumbnail tester' },
+  { href: '/youtube-thumbnail-size', label: 'Thumbnail size' },
+  { href: '/about', label: 'About' },
+];
+const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
+---
+
+<header class="border-b border-neutral-200 bg-white">
+  <nav
+    aria-label="Main"
+    class="mx-auto flex max-w-[1760px] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 text-sm"
+  >
+    <a href="/" class="mr-auto font-semibold text-neutral-900">Thumbnail Previewer</a>
+    {
+      links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={current === link.href ? 'page' : undefined}
+          class={
+            current === link.href
+              ? 'font-medium text-neutral-900'
+              : 'text-neutral-600 hover:text-neutral-900'
+          }
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

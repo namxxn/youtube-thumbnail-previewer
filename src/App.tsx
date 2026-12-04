@@ -111,7 +111,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100 text-neutral-900">
+    <div className="bg-neutral-100 text-neutral-900">
       <div className="mx-auto flex max-w-[1760px] flex-col gap-6 p-6 lg:flex-row">
         <aside className="w-full shrink-0 lg:w-80">
           <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200">
