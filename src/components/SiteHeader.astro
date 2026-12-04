@@ -12,11 +12,7 @@ const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/
       href="/"
       aria-label="Thumbnail Previewer home"
       aria-current={current === '/' ? 'page' : undefined}
-      class={`flex h-11 w-11 items-center justify-center rounded-full shadow-sm ring-1 ring-neutral-200 transition-colors ${
-        current === '/'
-          ? 'bg-neutral-900 text-white'
-          : 'bg-white text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
-      }`}
+      class="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
     >
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
         <path
