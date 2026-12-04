@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface YouTubeThumbnailProps {
   videoId: string;
@@ -14,8 +14,40 @@ export function YouTubeThumbnail({ videoId, vertical = false }: YouTubeThumbnail
   const portrait = `https://i.ytimg.com/vi/${videoId}/oardefault.jpg`;
   const [src, setSrc] = useState(vertical ? portrait : hq);
   const fallback = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  const handleLoad = (image: HTMLImageElement) => {
+    // A missing oardefault still answers with an image (a 120x90 grey
+    // placeholder, so onError never fires); anything not portrait is a miss.
+    if (src === portrait && image.naturalWidth >= image.naturalHeight) {
+      setSrc(hq);
+    }
+  };
+  const handleError = () => {
+    if (src !== fallback) {
+      setSrc(fallback);
+    }
+  };
+
+  // The page is server-rendered, so the image can finish loading (or fail)
+  // before React hydrates and attaches onLoad/onError. Check once on mount.
+  useEffect(() => {
+    const image = imgRef.current;
+    if (!image?.complete) {
+      return;
+    }
+    if (image.naturalWidth === 0) {
+      handleError();
+    } else {
+      handleLoad(image);
+    }
+    // Only the first render can miss the events; later src changes fire them normally.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <img
+      ref={imgRef}
       src={src}
       alt=""
       // Not lazy: the desktop preview is CSS-transform-scaled, and native lazy
@@ -26,19 +58,8 @@ export function YouTubeThumbnail({ videoId, vertical = false }: YouTubeThumbnail
       // without tainting it; ytimg serves Access-Control-Allow-Origin: *.
       crossOrigin="anonymous"
       referrerPolicy="no-referrer"
-      onLoad={(event) => {
-        // A missing oardefault still answers with an image (a 120x90 grey
-        // placeholder, so onError never fires); anything not portrait is a miss.
-        const { naturalWidth, naturalHeight } = event.currentTarget;
-        if (src === portrait && naturalWidth >= naturalHeight) {
-          setSrc(hq);
-        }
-      }}
-      onError={() => {
-        if (src !== fallback) {
-          setSrc(fallback);
-        }
-      }}
+      onLoad={(event) => handleLoad(event.currentTarget)}
+      onError={handleError}
       className="h-full w-full object-cover"
     />
   );

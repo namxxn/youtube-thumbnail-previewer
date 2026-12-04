@@ -65,7 +65,9 @@ export function DesktopPreview({
 
   return (
     <div ref={containerRef} className="w-full overflow-hidden">
-      <div style={{ height }}>
+      {/* Hidden until measured: server-rendered HTML can't know the container
+          width, so showing the frame unscaled would flash it at full size. */}
+      <div style={{ height, visibility: height === undefined ? 'hidden' : undefined }}>
         <div
           ref={frameRef}
           className="origin-top-left bg-[var(--yt-bg)] text-[var(--yt-text)] shadow-sm ring-1 ring-black/10"

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { App } from '../App';
+
+const title = 'YouTube Thumbnail Tester: Preview Your Thumbnail in a Real Feed';
+const description =
+  'See your thumbnail and title in a YouTube home feed before you publish, on desktop, mobile and the Shorts shelf. Free, and your images never leave your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'YouTube Thumbnail Previewer',
+  url: Astro.site?.href,
+  description,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <App client:load />
+</BaseLayout>

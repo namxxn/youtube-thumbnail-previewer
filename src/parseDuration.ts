@@ -24,7 +24,10 @@ export function parseClockDuration(value: string): number | null {
   if (!match) {
     return null;
   }
-  const parts = match.slice(1).filter((part) => part !== undefined).map(Number);
+  const parts = match
+    .slice(1)
+    .filter((part) => part !== undefined)
+    .map(Number);
   const [seconds, minutes = 0, hours = 0] = parts.reverse();
   if (parts.length > 1 && seconds > 59) {
     return null;
