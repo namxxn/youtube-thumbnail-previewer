@@ -12,9 +12,19 @@ const current = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/(.)\/
       href="/"
       aria-label="Thumbnail Previewer home"
       aria-current={current === '/' ? 'page' : undefined}
-      class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-neutral-200 transition hover:shadow-md"
+      class={`flex h-11 w-11 items-center justify-center rounded-full shadow-sm ring-1 ring-neutral-200 transition-colors ${
+        current === '/'
+          ? 'bg-neutral-900 text-white'
+          : 'bg-white text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900'
+      }`}
     >
-      <img src="/favicon.png" alt="" width="44" height="44" class="h-full w-full scale-[1.6] object-cover" />
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
+        <path
+          d="M4 11l8-6 8 6v8a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-8z"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"></path>
+      </svg>
     </a>
     <div class="flex items-center gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-neutral-200">
       {
