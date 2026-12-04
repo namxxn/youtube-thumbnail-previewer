@@ -7,7 +7,7 @@ import { computeFeedStats, LONG_TITLE_CHARS } from '../feedStats';
 import { formatLongDate } from '../formatDate';
 import { MAX_THUMBNAIL_LABEL, THUMBNAIL_SPECS } from '../thumbnailSpecs';
 
-const title = 'About the YouTube Thumbnail Tester: How It Works and Where the Feed Comes From';
+const title = 'About Thumbnail Previewer: How the YouTube Thumbnail Tester Works';
 const description =
   'How to use the free YouTube thumbnail tester, where its trending-video feed comes from, what the current trending titles look like, and how your images stay private.';
 
@@ -29,14 +29,14 @@ const short = THUMBNAIL_SPECS.short;
 <BaseLayout title={title} description={description}>
   <main class="px-6 py-10">
     <article class="prose-content mx-auto max-w-3xl">
-        <h1 class="text-3xl font-semibold text-neutral-900">About the thumbnail tester</h1>
+        <h1 class="text-3xl font-semibold text-neutral-900">About Thumbnail Previewer</h1>
         <p class="text-lg">
           This site shows your YouTube thumbnail and title in a copy of the YouTube home feed, next to
           real trending videos, so you can judge them at the size viewers see before you publish.{' '}
-          <a href="/">Open the tester</a>.
+          <a href="/">Open the previewer</a>.
         </p>
 
-      <h2>How to use the thumbnail tester</h2>
+      <h2>How to use it</h2>
       <ol>
         <li>Upload your thumbnail, then type your title and channel name. Add your channel avatar if you want it in the preview.</li>
         <li>Set where your video sits in the feed. Switch between desktop and mobile, light and dark mode, and long-form and Shorts.</li>
@@ -56,7 +56,7 @@ const short = THUMBNAIL_SPECS.short;
         In the current snapshot, the median title is {stats.medianTitleLength} characters, and
         {' '}{Math.round(stats.longTitleShare * 100)}% of titles are longer than {LONG_TITLE_CHARS} characters.
         Feeds show at most two lines of a title, so the end of a long title is often cut off. Type
-        yours into the tester to see where it breaks.
+        yours into the previewer to see where it breaks.
       </p>
 
       <h2>Thumbnail size</h2>

@@ -13,13 +13,22 @@ describe('checkThumbnail', () => {
     expect(results.every((result) => result.status === 'pass')).toBe(true);
   });
 
-  it('accepts 1280x720 but recommends a larger image', () => {
+  it('passes 1280x720 and notes the TV recommendation', () => {
     const results = checkThumbnail(
       { width: 1280, height: 720, bytes: 300_000, type: 'image/jpeg' },
       'video',
     );
     expect(statusOf(results, 'minimum')).toBe('pass');
     expect(statusOf(results, 'aspect')).toBe('pass');
+    expect(statusOf(results, 'resolution')).toBe('pass');
+  });
+
+  it('warns below 1280x720', () => {
+    const results = checkThumbnail(
+      { width: 960, height: 540, bytes: 100_000, type: 'image/jpeg' },
+      'video',
+    );
+    expect(statusOf(results, 'minimum')).toBe('pass');
     expect(statusOf(results, 'resolution')).toBe('warn');
   });
 

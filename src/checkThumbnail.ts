@@ -63,15 +63,28 @@ export function checkThumbnail(image: ImageFacts, format: ThumbnailFormat): Chec
       : `Aspect ratio is ${ratio.toFixed(2)}:1, not ${spec.aspectLabel}. Parts of the image will be cropped or padded in the feed.`,
   });
 
-  const meetsRecommended =
-    image.width >= spec.recommendedWidth && image.height >= spec.recommendedHeight;
-  results.push({
-    id: 'resolution',
-    status: meetsRecommended ? 'pass' : 'warn',
-    message: meetsRecommended
-      ? `${image.width}×${image.height}, at or above the recommended ${spec.recommendedWidth}×${spec.recommendedHeight}.`
-      : `${image.width}×${image.height}. Accepted, but YouTube recommends ${spec.recommendedWidth}×${spec.recommendedHeight} and says larger is better.`,
-  });
+  const meets = (width: number, height: number) => image.width >= width && image.height >= height;
+  const size = `${image.width}×${image.height}`;
+  const recommended = `${spec.recommendedWidth}×${spec.recommendedHeight}`;
+  results.push(
+    meets(spec.recommendedWidth, spec.recommendedHeight)
+      ? {
+          id: 'resolution',
+          status: 'pass',
+          message: `${size}, at or above the recommended ${recommended}. Sharp on every screen, TVs included.`,
+        }
+      : meets(spec.commonWidth, spec.commonHeight)
+        ? {
+            id: 'resolution',
+            status: 'pass',
+            message: `${size}. Sharp on phones and computers. For large TVs YouTube recommends ${recommended}.`,
+          }
+        : {
+            id: 'resolution',
+            status: 'warn',
+            message: `${size}. Accepted, but it may look soft. Aim for at least ${spec.commonWidth}×${spec.commonHeight}, or ${recommended} for TVs.`,
+          },
+  );
 
   return results;
 }
