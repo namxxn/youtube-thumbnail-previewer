@@ -65,16 +65,17 @@ function Thumbnail({ video, rounded }: ThumbnailProps) {
   );
 }
 
-function Avatar({ video }: { video: Video }) {
-  // YouTube uses a 36px channel avatar beside the title in the home feed.
-  const dimension = { width: 36, height: 36 };
+// YouTube uses a 36px channel avatar beside the title in the home feed and a
+// 40px one under the player on the watch page.
+export function Avatar({ video, size = 36 }: { video: Video; size?: number }) {
+  const dimension = { width: size, height: size };
   if (video.avatarSrc) {
     return (
       <img
         src={video.avatarSrc}
         alt=""
-        width={36}
-        height={36}
+        width={size}
+        height={size}
         // crossOrigin so ggpht avatars can be painted into the capture canvas.
         crossOrigin="anonymous"
         referrerPolicy="no-referrer"
@@ -90,5 +91,31 @@ function Avatar({ video }: { video: Video }) {
     >
       {video.channelName.charAt(0).toUpperCase()}
     </div>
+  );
+}
+
+// Watch-page "Up next" row: a 168x94 thumbnail with the title and metadata
+// stacked beside it, and no channel avatar.
+export function CompactVideoCard({ video }: { video: Video }) {
+  return (
+    <article className="flex gap-2">
+      <div className="relative h-[94px] w-[168px] shrink-0 overflow-hidden rounded-lg bg-neutral-800">
+        <ThumbnailImage thumbnail={video.thumbnail} />
+        <span className="absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-[4px] py-[3px] text-[12px] font-medium leading-none text-white">
+          {formatDuration(video.durationSeconds)}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1 pr-6">
+        <h3 className="line-clamp-2 text-[14px] font-medium leading-[20px] text-[var(--yt-text)]">
+          {video.title}
+        </h3>
+        <div className="mt-1 text-[12px] leading-[18px] text-[var(--yt-secondary)]">
+          <p className="truncate">{video.channelName}</p>
+          <p>
+            {formatViews(video.viewCount)} &middot; {video.age}
+          </p>
+        </div>
+      </div>
+    </article>
   );
 }

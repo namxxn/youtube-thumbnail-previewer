@@ -13,6 +13,7 @@ import type { CategoryOption, Format, ViewMode } from './components/PreviewForm'
 import { DesktopPreview, DESKTOP_VIEWPORT_HEIGHT } from './components/DesktopPreview';
 import { MobilePreview } from './components/MobilePreview';
 import { ShortsPreview } from './components/ShortsPreview';
+import { SuggestedPreview } from './components/SuggestedPreview';
 
 // Default duration badge (11:45) until the user types their own.
 const DEFAULT_DURATION = '11:45';
@@ -69,7 +70,7 @@ export function App() {
     return copyPreviewImage(node, {
       backgroundColor: THEMES[theme].bg,
       fileName: `yt-preview-${isShort ? 'shorts' : viewMode}.png`,
-      maxHeight: !isShort && viewMode === 'desktop' ? DESKTOP_VIEWPORT_HEIGHT : undefined,
+      maxHeight: !isShort && viewMode !== 'mobile' ? DESKTOP_VIEWPORT_HEIGHT : undefined,
     });
   }, [theme, viewMode, isShort]);
 
@@ -154,6 +155,15 @@ export function App() {
           {isShort ? (
             <ShortsPreview
               userShort={userVideo}
+              shorts={shorts}
+              position={draft.position}
+              theme={theme}
+              frameRef={frameRef}
+            />
+          ) : viewMode === 'suggested' ? (
+            <SuggestedPreview
+              userVideo={userVideo}
+              videos={videos}
               shorts={shorts}
               position={draft.position}
               theme={theme}

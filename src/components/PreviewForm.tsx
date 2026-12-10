@@ -5,7 +5,7 @@ import type { CopyImageResult } from '../copyImage';
 import { parseClockDuration } from '../parseDuration';
 import { MAX_THUMBNAIL_BYTES } from '../thumbnailSpecs';
 
-export type ViewMode = 'desktop' | 'mobile';
+export type ViewMode = 'desktop' | 'mobile' | 'suggested';
 export type Format = 'video' | 'short';
 
 export interface CategoryOption {
@@ -226,7 +226,13 @@ export function PreviewForm({
 
       <Field
         label={isShort ? 'My Short position' : 'My video position'}
-        hint={`Where your ${isShort ? 'Short sits in the shelf' : 'video sits in the feed'} (1 to ${maxPosition}).`}
+        hint={`Where your ${
+          isShort
+            ? 'Short sits in the shelf'
+            : viewMode === 'suggested'
+              ? 'video sits in the Up next list'
+              : 'video sits in the feed'
+        } (1 to ${maxPosition}).`}
       >
         <div className="flex items-center gap-3">
           <input
@@ -256,6 +262,7 @@ export function PreviewForm({
           options={[
             { value: 'desktop', label: 'Desktop' },
             { value: 'mobile', label: 'Mobile' },
+            { value: 'suggested', label: 'Suggested' },
           ]}
         />
       )}
@@ -332,7 +339,7 @@ function Segmented<T extends string>({ label, value, onChange, options }: Segmen
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
               value === option.value
                 ? 'bg-neutral-900 text-white'
                 : 'text-neutral-600 hover:text-neutral-900'
