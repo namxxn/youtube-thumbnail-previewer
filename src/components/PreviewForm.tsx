@@ -44,6 +44,8 @@ interface PreviewFormProps {
   onShuffle: () => void;
   duration: string;
   onDurationChange: (duration: string) => void;
+  showNewBadge: boolean;
+  onShowNewBadgeChange: (value: boolean) => void;
   onCopyImage: () => Promise<CopyImageResult>;
 }
 
@@ -83,6 +85,8 @@ export function PreviewForm({
   onShuffle,
   duration,
   onDurationChange,
+  showNewBadge,
+  onShowNewBadgeChange,
   onCopyImage,
 }: PreviewFormProps) {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
@@ -192,6 +196,15 @@ export function PreviewForm({
             </p>
           )}
         </Field>
+      )}
+
+      {!isShort && (
+        <Toggle
+          label="New badge"
+          hint="Shown on recent uploads, top-left of the thumbnail"
+          checked={showNewBadge}
+          onChange={onShowNewBadgeChange}
+        />
       )}
 
       <Field label="Avatar" hint="Optional. Falls back to a lettered circle.">
@@ -349,6 +362,40 @@ function Segmented<T extends string>({ label, value, onChange, options }: Segmen
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+interface ToggleProps {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+function Toggle({ label, hint, checked, onChange }: ToggleProps) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <span className="block text-sm font-medium text-neutral-900">{label}</span>
+        {hint && <p className="mt-0.5 text-xs text-neutral-500">{hint}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+          checked ? 'bg-neutral-900' : 'bg-neutral-300'
+        }`}
+      >
+        <span
+          className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+            checked ? 'translate-x-[22px]' : 'translate-x-0.5'
+          }`}
+        />
+      </button>
     </div>
   );
 }

@@ -52,16 +52,54 @@ interface ThumbnailProps {
 function Thumbnail({ video, rounded }: ThumbnailProps) {
   return (
     <div
-      className={`relative aspect-video w-full overflow-hidden bg-neutral-800 ${
+      className={`relative aspect-video w-full overflow-hidden [container-type:inline-size] bg-neutral-800 ${
         rounded ? 'rounded-xl' : ''
       }`}
     >
       <ThumbnailImage thumbnail={video.thumbnail} />
+      {video.isNew && <NewBadge />}
       {/* Duration badge: 12px/500 on rgba(0,0,0,0.8), 4px radius, 3px/4px padding. */}
       <span className="absolute bottom-2 right-2 rounded-[4px] bg-black/80 px-[4px] py-[3px] text-[12px] font-medium leading-none text-white">
         {formatDuration(video.durationSeconds)}
       </span>
     </div>
+  );
+}
+
+// "New" badge YouTube puts on recent uploads. On the 168px Suggested
+// thumbnail it matches the duration badge: 12px text, 3px/4px padding, 4px
+// radius and inset. Feed cards are wider, so there it grows with the
+// thumbnail, but only at 35% of the proportional rate: about 15px text on a
+// ~300px desktop card and about 18px on the 390px mobile one. cqw is the
+// thumbnail's width / 100 (its wrapper is an inline-size container).
+const REFERENCE_WIDTH = 168;
+const GROWTH = 0.35;
+function scaled(px: number) {
+  const fixed = px * (1 - GROWTH);
+  const fluid = ((px * GROWTH) / REFERENCE_WIDTH) * 100;
+  return `calc(${fixed.toFixed(2)}px + ${fluid.toFixed(3)}cqw)`;
+}
+const SCALED_BADGE_STYLE = {
+  top: scaled(8),
+  left: scaled(8),
+  padding: `${scaled(3)} ${scaled(4)}`,
+  borderRadius: scaled(4),
+  fontSize: scaled(12),
+};
+
+function NewBadge({ compact = false }: { compact?: boolean }) {
+  const base = 'absolute bg-white/90 font-medium leading-none text-[#0f0f0f]';
+  if (compact) {
+    return (
+      <span className={`${base} left-1 top-1 rounded-[4px] px-[4px] py-[3px] text-[12px]`}>
+        New
+      </span>
+    );
+  }
+  return (
+    <span className={base} style={SCALED_BADGE_STYLE}>
+      New
+    </span>
   );
 }
 
@@ -101,6 +139,7 @@ export function CompactVideoCard({ video }: { video: Video }) {
     <article className="flex gap-2">
       <div className="relative h-[94px] w-[168px] shrink-0 overflow-hidden rounded-lg bg-neutral-800">
         <ThumbnailImage thumbnail={video.thumbnail} />
+        {video.isNew && <NewBadge compact />}
         <span className="absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-[4px] py-[3px] text-[12px] font-medium leading-none text-white">
           {formatDuration(video.durationSeconds)}
         </span>

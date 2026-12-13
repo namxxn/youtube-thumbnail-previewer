@@ -42,6 +42,7 @@ export function App() {
   });
   const [channelName, setChannelName] = useState('');
   const [duration, setDuration] = useState(DEFAULT_DURATION);
+  const [showNewBadge, setShowNewBadge] = useState(true);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
   const [theme, setTheme] = useState<Theme>('dark');
@@ -95,6 +96,7 @@ export function App() {
       : { kind: 'gradient', from: '#111827', to: '#4b5563', label: 'Thumbnail' },
     avatarColor: colorFromString(trimmedChannel),
     avatarSrc: avatarUrl ?? undefined,
+    isNew: !isShort && showNewBadge,
   };
 
   const categoryOptions: CategoryOption[] = [
@@ -127,6 +129,8 @@ export function App() {
               onTitleChange={(title) => updateDraft({ title })}
               duration={duration}
               onDurationChange={setDuration}
+              showNewBadge={showNewBadge}
+              onShowNewBadgeChange={setShowNewBadge}
               channelName={channelName}
               onChannelNameChange={setChannelName}
               thumbnailFile={draft.thumbnailFile}

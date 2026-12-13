@@ -13,4 +13,6 @@ export interface Video {
   thumbnail: ThumbnailSource;
   avatarColor: string;
   avatarSrc?: string;
+  // YouTube marks recent uploads with a "New" badge on the thumbnail.
+  isNew?: boolean;
 }
