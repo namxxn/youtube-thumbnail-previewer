@@ -62,7 +62,7 @@ export function SuggestedPreview({
             </section>
 
             <aside className="flex shrink-0 flex-col gap-2" style={{ width: SIDEBAR_WIDTH }}>
-              <div className="flex gap-2 overflow-hidden pb-2">
+              <div className="flex gap-2 overflow-hidden pb-1">
                 {SIDEBAR_CHIPS.map((chip, index) => (
                   <span
                     key={chip}

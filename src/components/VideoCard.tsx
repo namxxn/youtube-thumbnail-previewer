@@ -132,20 +132,21 @@ export function Avatar({ video, size = 36 }: { video: Video; size?: number }) {
   );
 }
 
-// Watch-page "Up next" row: a 168x94 thumbnail with the title and metadata
-// stacked beside it, and no channel avatar.
+// Watch-page "Up next" row: a 250x140 thumbnail with the title and metadata
+// stacked beside it, and no channel avatar. Current YouTube gives the
+// thumbnail ~62% of the 402px sidebar, so the 12px duration badge reads small.
 export function CompactVideoCard({ video }: { video: Video }) {
   return (
-    <article className="flex gap-2">
-      <div className="relative h-[94px] w-[168px] shrink-0 overflow-hidden rounded-lg bg-neutral-800">
+    <article className="flex gap-3 pb-3">
+      <div className="relative aspect-video w-[250px] shrink-0 overflow-hidden rounded-lg bg-neutral-800">
         <ThumbnailImage thumbnail={video.thumbnail} />
         {video.isNew && <NewBadge compact />}
         <span className="absolute bottom-1 right-1 rounded-[4px] bg-black/80 px-[4px] py-[3px] text-[12px] font-medium leading-none text-white">
           {formatDuration(video.durationSeconds)}
         </span>
       </div>
-      <div className="min-w-0 flex-1 pr-6">
-        <h3 className="line-clamp-2 text-[14px] font-medium leading-[20px] text-[var(--yt-text)]">
+      <div className="min-w-0 flex-1">
+        <h3 className="line-clamp-3 text-[14px] font-medium leading-[20px] text-[var(--yt-text)]">
           {video.title}
         </h3>
         <div className="mt-1 text-[12px] leading-[18px] text-[var(--yt-secondary)]">
